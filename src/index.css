@@ -13,3 +13,21 @@
 .react-flow__pane {
   cursor: default !important;
 }
+
+/* Prevent React Flow nodes from enlarging or showing selection outlines on click */
+.react-flow__node {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.react-flow__node.selected,
+.react-flow__node:focus,
+.react-flow__node:focus-visible,
+.react-flow__node:hover {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}

@@ -4,7 +4,6 @@ import ReactFlow, {
   Position,
   Edge,
   Node,
-  Background,
 } from "reactflow";
 import "reactflow/dist/style.css";
 
@@ -14,7 +13,7 @@ interface WorkflowCanvasProps {
   onEarnpasteClick: () => void;
 }
 
-// Custom Node for Get Key Button
+// Custom Node for Get Key Button (Clean, no dots, no resize on click)
 const GetKeyNode = ({ data }: { data: { onClick: () => void } }) => {
   return (
     <div className="relative flex flex-col items-center">
@@ -28,20 +27,38 @@ const GetKeyNode = ({ data }: { data: { onClick: () => void } }) => {
       <Handle
         type="source"
         position={Position.Bottom}
-        className="!bg-white !w-2.5 !h-2.5 !border-0 !bottom-[-5px] shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+        style={{
+          opacity: 0,
+          width: 1,
+          height: 1,
+          minWidth: 1,
+          minHeight: 1,
+          bottom: 0,
+          background: "transparent",
+          border: "none",
+        }}
       />
     </div>
   );
 };
 
-// Custom Node for Earnpaste Button
+// Custom Node for Earnpaste Button (Clean, no dots, no resize on click)
 const EarnpasteNode = ({ data }: { data: { onClick: () => void } }) => {
   return (
     <div className="relative flex flex-col items-center">
       <Handle
         type="target"
         position={Position.Top}
-        className="!bg-white !w-2.5 !h-2.5 !border-0 !top-[-5px] shadow-[0_0_8px_rgba(255,255,255,0.9)]"
+        style={{
+          opacity: 0,
+          width: 1,
+          height: 1,
+          minWidth: 1,
+          minHeight: 1,
+          top: 0,
+          background: "transparent",
+          border: "none",
+        }}
       />
       <button
         type="button"
@@ -71,7 +88,6 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
   onGetKeyClick,
   onEarnpasteClick,
 }) => {
-  // Define ReactFlow nodes
   const nodes: Node[] = useMemo(() => {
     const list: Node[] = [
       {
@@ -79,6 +95,8 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
         type: "getKeyNode",
         position: { x: 140, y: 10 },
         data: { onClick: onGetKeyClick },
+        selectable: false,
+        draggable: false,
       },
     ];
 
@@ -88,13 +106,14 @@ export const WorkflowCanvas: React.FC<WorkflowCanvasProps> = ({
         type: "earnpasteNode",
         position: { x: 125, y: 130 },
         data: { onClick: onEarnpasteClick },
+        selectable: false,
+        draggable: false,
       });
     }
 
     return list;
   }, [showEarnpaste, onGetKeyClick, onEarnpasteClick]);
 
-  // Define ReactFlow edge
   const edges: Edge[] = useMemo(() => {
     if (!showEarnpaste) return [];
 

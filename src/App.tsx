@@ -51,16 +51,16 @@ function App() {
           Sotarium
         </h1>
 
-        {/* Get Key button - toggles Earnpaste pill below */}
+        {/* Get Key button - Exact matching dimensions & padding */}
         <button
           onClick={() => setShowEarnpaste((prev) => !prev)}
           className="flex items-center gap-3 px-8 py-4 rounded-full bg-[#1c1c21] border border-zinc-700/60 hover:bg-[#26262d] hover:border-zinc-500/70 transition-all duration-200 shadow-lg group cursor-pointer"
         >
-          <Key className="w-5 h-5 text-white/80 group-hover:text-white transition-colors" />
+          <Key className="w-6 h-6 text-white/80 group-hover:text-white transition-colors shrink-0" />
           <span className="text-white text-xl font-bold tracking-wide">Get Key</span>
         </button>
 
-        {/* Earnpaste option pill - animates in directly below Get Key */}
+        {/* Earnpaste option pill - Exact matching dimensions & padding */}
         {showEarnpaste && (
           <button
             onClick={handleOpenEarnpaste}
@@ -72,7 +72,7 @@ function App() {
               alt="Earnpaste"
               referrerPolicy="no-referrer"
               crossOrigin="anonymous"
-              className="w-6 h-6 rounded-full object-cover"
+              className="w-6 h-6 rounded-full object-cover shrink-0"
             />
             <span className="text-white text-xl font-bold tracking-wide">Earnpaste</span>
           </button>

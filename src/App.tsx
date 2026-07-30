@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { EarnpasteModal } from "./components/EarnpasteModal";
 import { CaughtModal } from "./components/CaughtModal";
+import { WorkflowCanvas } from "./components/WorkflowCanvas";
 
 function App() {
   const [showEarnpaste, setShowEarnpaste] = useState<boolean>(false);
@@ -70,42 +71,12 @@ function App() {
           Soteria
         </h1>
 
-        {/* Get Key button */}
-        <button
-          onClick={() => setShowEarnpaste((prev) => !prev)}
-          className="flex items-center justify-center px-8 py-4 rounded-full bg-[#1c1c21] border border-zinc-700/60 hover:bg-[#26262d] hover:border-zinc-500/70 transition-all duration-200 shadow-lg group cursor-pointer z-10"
-        >
-          <span className="text-white text-xl font-bold tracking-wide">Get Key</span>
-        </button>
-
-        {/* Connecting Workflow Line & Earnpaste option pill */}
-        {showEarnpaste && (
-          <div
-            style={{ animation: "popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both" }}
-            className="flex flex-col items-center"
-          >
-            {/* Vertical Workflow Connecting Line */}
-            <div className="relative h-7 w-[2px] bg-gradient-to-b from-white/40 via-white/80 to-white/40 my-0.5 shadow-[0_0_8px_rgba(255,255,255,0.4)] flex items-center justify-center">
-              <div className="w-1.5 h-1.5 rounded-full bg-white absolute -top-0.5 shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-              <div className="w-1.5 h-1.5 rounded-full bg-white absolute -bottom-0.5 shadow-[0_0_6px_rgba(255,255,255,0.8)]" />
-            </div>
-
-            {/* Earnpaste option pill */}
-            <button
-              onClick={handleOpenEarnpaste}
-              className="flex items-center gap-3 px-8 py-4 rounded-full bg-[#1c1c21] border border-zinc-700/60 hover:bg-[#26262d] hover:border-zinc-500/70 transition-all duration-200 shadow-lg group cursor-pointer"
-            >
-              <img
-                src="https://yt3.ggpht.com/OV2tg0DmV-NvTvzSr6bxSXMXRG8TMBTOJOzgBfHTzV2x0KPSLDP5yufzsmKEmzfovbSDd3A1=s88-c-k-c0xffffffff-no-rj-mo"
-                alt="Earnpaste"
-                referrerPolicy="no-referrer"
-                crossOrigin="anonymous"
-                className="w-6 h-6 rounded-full object-cover shrink-0"
-              />
-              <span className="text-white text-xl font-bold tracking-wide">Earnpaste</span>
-            </button>
-          </div>
-        )}
+        {/* React Flow Workflow Canvas Node Diagram */}
+        <WorkflowCanvas
+          showEarnpaste={showEarnpaste}
+          onGetKeyClick={() => setShowEarnpaste((prev) => !prev)}
+          onEarnpasteClick={handleOpenEarnpaste}
+        />
       </div>
 
       {/* Unlock Key Overlay Modal */}
@@ -125,10 +96,6 @@ function App() {
       />
 
       <style>{`
-        @keyframes popIn {
-          0%   { opacity: 0; transform: scale(0.85) translateY(-6px); }
-          100% { opacity: 1; transform: scale(1) translateY(0); }
-        }
         @keyframes fadeIn {
           0%   { opacity: 0; }
           100% { opacity: 1; }

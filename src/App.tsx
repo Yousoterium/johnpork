@@ -13,15 +13,17 @@ function App() {
     icon: "https://yt3.ggpht.com/OV2tg0DmV-NvTvzSr6bxSXMXRG8TMBTOJOzgBfHTzV2x0KPSLDP5yufzsmKEmzfovbSDd3A1=s88-c-k-c0xffffffff-no-rj-mo",
   });
 
-  // Check URL on initial load for comeback verification parameters
+  // Check URL on initial load for verification paths (/gre3w-k43e-f2a8-19x7) or query parameters (?step1)
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const pathToken = window.location.pathname.replace(/^\//, "");
+    const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
+    const search = window.location.search;
+
     if (
-      params.has("token") ||
-      params.has("verify") ||
-      params.has("checkpoint") ||
-      params.has("step") ||
-      params.has("key")
+      tokenRegex.test(pathToken) ||
+      search.includes("step") ||
+      search.includes("token") ||
+      search.includes("verify")
     ) {
       setShowEarnpaste(true);
       setIsModalOpen(true);

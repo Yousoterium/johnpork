@@ -123,7 +123,7 @@ export const translations: Record<string, Record<string, string>> = {
   },
 };
 
-// Generate randomized mixed alphanumeric 4-4-4-4 checkpoint tokens
+// Generate randomized mixed alphanumeric 4-4-4-4 checkpoint tokens (e.g. gre3w-k43e-f2a8-19x7)
 export const generateCheckpointToken = (): string => {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   const genGroup = (len: number = 4) =>
@@ -187,19 +187,27 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const userLang = getBrowserLanguage();
   const t = translations[userLang] || translations.en;
 
-  // Check URL query parameters for randomized comeback checkpoint tokens (?checkpoint=gre3w-k43e-f2a8-19x7)
+  // Check URL pathname (e.g. /gre3w-k43e-f2a8-19x7) and search query (e.g. ?step1)
   useEffect(() => {
     if (!isOpen) return;
 
-    const params = new URLSearchParams(window.location.search);
-    const checkpointParam = params.get("checkpoint") || params.get("token") || params.get("verify");
+    const pathToken = window.location.pathname.replace(/^\//, "");
+    const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
+    const search = window.location.search;
 
-    if (checkpointParam) {
+    if (tokenRegex.test(pathToken)) {
       triggerComebackVerification(currentStep);
-
-      // Clean URL parameters without page reload
-      const cleanUrl = window.location.pathname;
-      window.history.replaceState({}, document.title, cleanUrl);
+    } else if (search.includes("step")) {
+      const stepMatch = search.match(/step(\d)/i);
+      if (stepMatch && stepMatch[1]) {
+        const stepNum = parseInt(stepMatch[1], 10);
+        if (stepNum >= 1 && stepNum <= 3) {
+          const autoCompleted = Array.from({ length: stepNum }, (_, i) => i + 1);
+          setCompletedSteps(autoCompleted);
+          if (stepNum < 3) setCurrentStep(stepNum + 1);
+          else generateFinalKey();
+        }
+      }
     }
   }, [isOpen]);
 
@@ -217,6 +225,10 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
         return updated;
       });
 
+      // Switch URL to ?step1, ?step2, etc. after verification completes
+      const nextStepUrl = `/?step${stepToVerify}`;
+      window.history.replaceState({}, "", nextStepUrl);
+
       if (stepToVerify < 3) {
         setCurrentStep(stepToVerify + 1);
       } else {
@@ -231,8 +243,9 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
 
   const handleStartCheckpoint = () => {
     const token = generateCheckpointToken();
-    const comebackUrl = `${window.location.pathname}?checkpoint=${token}`;
-    window.history.pushState({}, "", comebackUrl);
+    // Verification URL format: /gre3w-k43e-f2a8-19x7 (no ?checkpoint=)
+    const verificationPath = `/${token}`;
+    window.history.pushState({}, "", verificationPath);
     triggerComebackVerification(currentStep);
   };
 
@@ -249,6 +262,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
     setCurrentStep(1);
     setGeneratedKey(null);
     setIsVerifying(false);
+    window.history.replaceState({}, "", "/");
   };
 
   if (!isOpen) return null;
@@ -307,7 +321,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
                       idx < 2 ? "flex-1" : "flex-none"
                     }`}
                   >
-                    {/* Circle Indicator: Solid #1AF513, NO white circle behind */}
+                    {/* Circle Indicator */}
                     {isDone ? (
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1AF513] text-white transition-all duration-300 animate-check-pop-stay">
                         <svg
@@ -405,7 +419,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
           </div>
         </div>
       ) : (
-        /* Exact aw-panel overlay layout - 2D Render Checkmark (No outer particles, stays solid on final frame, NO white circle) */
+        /* Exact aw-panel overlay layout */
         <div className="aw-panel animate-modal-in relative flex w-[440px] max-w-full flex-col gap-5 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-[0_50px_120px_-20px_rgba(0,0,0,0.95)] text-white">
           {/* Ambient top radial gradient glow */}
           <div
@@ -438,7 +452,6 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
 
           <div className="aw-body relative">
             <div className="aw-center flex flex-col items-center text-center gap-4 py-2">
-              {/* Clean 2D Checkmark Animation: No outer particles, stays solid on final image frame, no white background circle */}
               <div className="relative flex items-center justify-center my-1">
                 <span
                   className="aw-success-mark flex h-14 w-14 items-center justify-center rounded-full bg-[#1AF513] text-white animate-check-pop-stay"
@@ -496,7 +509,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
         </div>
       )}
 
-      {/* 2D Render Checkmark Animations: No outer particles, stays solid on final frame, NO white circle */}
+      {/* Styles */}
       <style>{`
         @keyframes circlePopStay {
           0% { transform: scale(0.4); opacity: 0; }

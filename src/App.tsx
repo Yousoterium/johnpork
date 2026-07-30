@@ -79,33 +79,14 @@ function App() {
           <span className="text-white text-xl font-bold tracking-wide">Get Key</span>
         </button>
 
-        {/* Node Workflow Connector & Earnpaste button */}
+        {/* Solid gray connecting line & Earnpaste option button */}
         {showEarnpaste && (
           <div
             style={{ animation: "popIn 0.35s cubic-bezier(0.34,1.56,0.64,1) both" }}
             className="flex flex-col items-center w-full"
           >
-            {/* Workflow connecting edge line */}
-            <div className="relative h-8 w-full flex items-center justify-center my-1 pointer-events-none">
-              <svg className="w-10 h-full overflow-visible" viewBox="0 0 40 32">
-                <defs>
-                  <linearGradient id="edgeGlow" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
-                    <stop offset="50%" stopColor="#ffffff" stopOpacity="1" />
-                    <stop offset="100%" stopColor="#ffffff" stopOpacity="0.4" />
-                  </linearGradient>
-                </defs>
-                <path
-                  d="M 20 0 L 20 32"
-                  stroke="url(#edgeGlow)"
-                  strokeWidth="2.5"
-                  strokeDasharray="4 2"
-                  style={{ filter: "drop-shadow(0 0 6px rgba(255,255,255,0.8))" }}
-                />
-                <circle cx="20" cy="1" r="2.5" fill="#ffffff" style={{ filter: "drop-shadow(0 0 4px #ffffff)" }} />
-                <circle cx="20" cy="31" r="2.5" fill="#ffffff" style={{ filter: "drop-shadow(0 0 4px #ffffff)" }} />
-              </svg>
-            </div>
+            {/* Clean solid gray connecting line (no dots) */}
+            <div className="w-[2px] h-6 bg-zinc-600/80 my-0.5 pointer-events-none" />
 
             {/* Earnpaste button */}
             <button

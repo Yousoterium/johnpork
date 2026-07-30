@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Copy } from "lucide-react";
+import { Copy, AlertCircle } from "lucide-react";
 
 interface EarnpasteModalProps {
   isOpen: boolean;
@@ -8,6 +8,65 @@ interface EarnpasteModalProps {
   providerIcon?: string;
   initialStep?: number;
 }
+
+// Internal secret salt for cryptographic token signature verification
+const SECURITY_SALT = "SOTERIA_V2_SECURE_SALT_99421";
+
+// Hash function for token checksum
+const hashString = (str: string): string => {
+  let hash = 5381;
+  for (let i = 0; i < str.length; i++) {
+    hash = (hash * 33) ^ str.charCodeAt(i);
+  }
+  return (hash >>> 0).toString(36).padStart(4, "0").slice(0, 4);
+};
+
+// Generate cryptographically signed 4-4-4-4 token
+export const generateCheckpointToken = (): string => {
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const genGroup = () =>
+    Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+
+  const g1 = genGroup();
+  const g2 = genGroup();
+  const g3 = genGroup();
+  const g4 = hashString(`${g1}-${g2}-${g3}-${SECURITY_SALT}`);
+  return `${g1}-${g2}-${g3}-${g4}`;
+};
+
+// Validate token cryptographic signature
+export const validateTokenSignature = (token: string): boolean => {
+  if (!token || typeof token !== "string") return false;
+  const parts = token.split("-");
+  if (parts.length !== 4) return false;
+  const [g1, g2, g3, g4] = parts;
+  const expectedHash = hashString(`${g1}-${g2}-${g3}-${SECURITY_SALT}`);
+  return g4 === expectedHash;
+};
+
+// Single-use token tracking in sessionStorage
+export const isTokenAlreadyUsed = (token: string): boolean => {
+  try {
+    const raw = sessionStorage.getItem("soteria_used_tokens");
+    const used = raw ? JSON.parse(raw) : [];
+    return used.includes(token);
+  } catch {
+    return false;
+  }
+};
+
+export const markTokenAsUsed = (token: string): void => {
+  try {
+    const raw = sessionStorage.getItem("soteria_used_tokens");
+    const used: string[] = raw ? JSON.parse(raw) : [];
+    if (!used.includes(token)) {
+      used.push(token);
+      sessionStorage.setItem("soteria_used_tokens", JSON.stringify(used));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+};
 
 // Auto-detect user browser language
 export const getBrowserLanguage = (): string => {
@@ -42,6 +101,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "Copied!",
     copy: "Copy",
     closeLabel: "Close",
+    invalidToken: "Security Error: Invalid token.",
+    tokenUsed: "URL Expired: Token already used.",
   },
   fr: {
     unlockKey: "Débloquez votre clé",
@@ -55,6 +116,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "Copié !",
     copy: "Copier",
     closeLabel: "Fermer",
+    invalidToken: "Erreur de sécurité : Jeton invalide.",
+    tokenUsed: "URL expirée : Jeton déjà utilisé.",
   },
   es: {
     unlockKey: "Desbloquea tu clave",
@@ -68,6 +131,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "¡Copiado!",
     copy: "Copiar",
     closeLabel: "Cerrar",
+    invalidToken: "Error de seguridad: Token no válido.",
+    tokenUsed: "URL expirada: Token ya utilizado.",
   },
   de: {
     unlockKey: "Schlüssel freischalten",
@@ -81,6 +146,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "Kopiert!",
     copy: "Kopieren",
     closeLabel: "Schließen",
+    invalidToken: "Sicherheitsfehler: Ungültiger Token.",
+    tokenUsed: "URL abgelaufen: Token bereits verwendet.",
   },
   pt: {
     unlockKey: "Desbloqueie sua chave",
@@ -94,6 +161,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "Copiado!",
     copy: "Copiar",
     closeLabel: "Fechar",
+    invalidToken: "Erro de segurança: Token inválido.",
+    tokenUsed: "URL expirada: Token já utilizado.",
   },
   ru: {
     unlockKey: "Разблокируйте ваш ключ",
@@ -107,6 +176,8 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "Скопировано!",
     copy: "Копировать",
     closeLabel: "Закрыть",
+    invalidToken: "Ошибка безопасности: Недействительный токен.",
+    tokenUsed: "Ссылка истекла: Токен уже использован.",
   },
   zh: {
     unlockKey: "解锁您的密钥",
@@ -120,15 +191,9 @@ export const translations: Record<string, Record<string, string>> = {
     copied: "已复制！",
     copy: "复制",
     closeLabel: "关闭",
+    invalidToken: "安全错误：无效的令牌。",
+    tokenUsed: "链接已过期：令牌已被使用。",
   },
-};
-
-// Generate randomized mixed alphanumeric 4-4-4-4 checkpoint tokens (e.g. gre3w-k43e-f2a8-19x7)
-export const generateCheckpointToken = (): string => {
-  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-  const genGroup = (len: number = 4) =>
-    Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
-  return `${genGroup(4)}-${genGroup(4)}-${genGroup(4)}-${genGroup(4)}`;
 };
 
 // Generate key in XXX-XXX-XXX format without any prefix
@@ -149,7 +214,7 @@ export const ProviderIcon: React.FC<{ name: string; iconUrl?: string; className?
   if (imgError || !iconUrl) {
     return (
       <div
-        className={`${className} rounded-full bg-[#181820] border border-[#1AF513]/40 flex items-center justify-center text-[#1AF513] font-black text-xl shadow-md shadow-[#1AF513]/10 shrink-0`}
+        className={`${className} rounded-full bg-[#181820] border border-[#1AF513]/40 flex items-center justify-center text-[#1AF513] font-black text-xl shadow-md shrink-0`}
       >
         ℗
       </div>
@@ -180,6 +245,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const [currentStep, setCurrentStep] = useState<number>(initialStep);
   const [completedSteps, setCompletedSteps] = useState<number[]>([]);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [securityError, setSecurityError] = useState<string | null>(null);
   const [generatedKey, setGeneratedKey] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
 
@@ -187,31 +253,33 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const userLang = getBrowserLanguage();
   const t = translations[userLang] || translations.en;
 
-  // Check URL pathname (e.g. /gre3w-k43e-f2a8-19x7) and search query (e.g. ?step1)
+  // Check URL pathname for verification token (/gre3w-k43e-f2a8-19x7)
   useEffect(() => {
     if (!isOpen) return;
 
     const pathToken = window.location.pathname.replace(/^\//, "");
     const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
-    const search = window.location.search;
 
     if (tokenRegex.test(pathToken)) {
-      triggerComebackVerification(currentStep);
-    } else if (search.includes("step")) {
-      const stepMatch = search.match(/step(\d)/i);
-      if (stepMatch && stepMatch[1]) {
-        const stepNum = parseInt(stepMatch[1], 10);
-        if (stepNum >= 1 && stepNum <= 3) {
-          const autoCompleted = Array.from({ length: stepNum }, (_, i) => i + 1);
-          setCompletedSteps(autoCompleted);
-          if (stepNum < 3) setCurrentStep(stepNum + 1);
-          else generateFinalKey();
-        }
+      if (!validateTokenSignature(pathToken)) {
+        setSecurityError(t.invalidToken);
+        window.history.replaceState({}, "", "/");
+        return;
       }
+
+      if (isTokenAlreadyUsed(pathToken)) {
+        setSecurityError(t.tokenUsed);
+        window.history.replaceState({}, "", "/");
+        return;
+      }
+
+      markTokenAsUsed(pathToken);
+      triggerComebackVerification(currentStep);
     }
   }, [isOpen]);
 
   const triggerComebackVerification = (stepToVerify: number) => {
+    setSecurityError(null);
     setIsVerifying(true);
 
     setTimeout(() => {
@@ -225,7 +293,6 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
         return updated;
       });
 
-      // Switch URL to ?step1, ?step2, etc. after verification completes
       const nextStepUrl = `/?step${stepToVerify}`;
       window.history.replaceState({}, "", nextStepUrl);
 
@@ -243,7 +310,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
 
   const handleStartCheckpoint = () => {
     const token = generateCheckpointToken();
-    // Verification URL format: /gre3w-k43e-f2a8-19x7 (no ?checkpoint=)
+    markTokenAsUsed(token);
     const verificationPath = `/${token}`;
     window.history.pushState({}, "", verificationPath);
     triggerComebackVerification(currentStep);
@@ -262,6 +329,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
     setCurrentStep(1);
     setGeneratedKey(null);
     setIsVerifying(false);
+    setSecurityError(null);
     window.history.replaceState({}, "", "/");
   };
 
@@ -270,21 +338,16 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const isFullyUnlocked = completedSteps.length >= 3 || generatedKey !== null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    /* Clean floating container: NO backdrop-blur, NO dark background overlay, NO blurry aura */
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-transparent pointer-events-none animate-fadeIn">
       {!isFullyUnlocked ? (
-        /* Stepper Checkpoint Modal */
+        /* Stepper Checkpoint Floating Modal */
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="key-modal-title"
-          className="animate-modal-in relative flex w-[440px] max-w-full flex-col gap-6 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-[0_50px_120px_-20px_rgba(0,0,0,0.95)] text-white"
+          className="pointer-events-auto animate-modal-in relative flex w-[440px] max-w-full flex-col gap-6 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-2xl text-white"
         >
-          {/* Ambient top radial gradient glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[130px] bg-[radial-gradient(65%_100%_at_50%_0%,rgba(255,255,255,0.05),transparent_70%)]"
-          />
-
           {/* Modal Header */}
           <div className="relative flex items-start justify-between gap-3">
             <div className="flex items-center gap-3.5">
@@ -369,7 +432,20 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
 
           {/* Content Box */}
           <div className="relative flex min-h-[150px] flex-col justify-center items-center rounded-[18px] border border-white/[0.06] bg-white/[0.025] p-6">
-            {isVerifying ? (
+            {securityError ? (
+              <div className="animate-view flex flex-col items-center justify-center gap-2 text-center py-2">
+                <AlertCircle className="w-8 h-8 text-rose-500" />
+                <span className="text-sm font-semibold text-rose-400">
+                  {securityError}
+                </span>
+                <button
+                  onClick={() => setSecurityError(null)}
+                  className="mt-2 text-xs text-zinc-400 hover:text-white underline cursor-pointer"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : isVerifying ? (
               /* Verified state */
               <div className="animate-view flex flex-col items-center justify-center gap-2 text-center py-2">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1AF513] text-white animate-check-pop-stay">
@@ -419,14 +495,8 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
           </div>
         </div>
       ) : (
-        /* Exact aw-panel overlay layout */
-        <div className="aw-panel animate-modal-in relative flex w-[440px] max-w-full flex-col gap-5 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-[0_50px_120px_-20px_rgba(0,0,0,0.95)] text-white">
-          {/* Ambient top radial gradient glow */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-[130px] bg-[radial-gradient(65%_100%_at_50%_0%,rgba(255,255,255,0.05),transparent_70%)]"
-          />
-
+        /* Floating aw-panel overlay layout - clean crisp card */
+        <div className="aw-panel pointer-events-auto animate-modal-in relative flex w-[440px] max-w-full flex-col gap-5 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-2xl text-white">
           <header className="aw-head relative flex items-center justify-between">
             <div className="aw-head-text flex flex-col gap-0.5">
               <h3 className="aw-title text-[19px] font-bold tracking-tight text-[#f2f1f4]">

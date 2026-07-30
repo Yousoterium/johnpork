@@ -12,8 +12,10 @@ function App() {
     icon: "https://yt3.ggpht.com/OV2tg0DmV-NvTvzSr6bxSXMXRG8TMBTOJOzgBfHTzV2x0KPSLDP5yufzsmKEmzfovbSDd3A1=s88-c-k-c0xffffffff-no-rj-mo",
   });
 
-  // Check URL on initial load for verification paths (/gre3w-k43e-f2a8-19x7) or query parameters (?step1)
+  // Ensure tab title is always set to Soteria
   useEffect(() => {
+    document.title = "Soteria";
+
     const pathToken = window.location.pathname.replace(/^\//, "");
     const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
     const search = window.location.search;
@@ -43,13 +45,13 @@ function App() {
         {/* Logo */}
         <img
           src="https://d2xsxph8kpxj0f.cloudfront.net/310519663690201156/JENZdJJc5x8KiqieXexEyT/yousuck-logo-v3-UfpH3hrPHAYBWPNbmh6WvM.webp"
-          alt="Sotarium"
+          alt="Soteria"
           className="w-28 h-28 object-contain drop-shadow-2xl"
         />
 
         {/* Brand name */}
         <h1 className="text-white text-7xl font-extrabold tracking-tight leading-none">
-          Sotarium
+          Soteria
         </h1>
 
         {/* Get Key button - Custom key SVG icon */}

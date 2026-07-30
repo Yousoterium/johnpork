@@ -4,6 +4,7 @@ import { Copy, AlertCircle } from "lucide-react";
 interface EarnpasteModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onCaught: () => void;
   providerName?: string;
   providerIcon?: string;
   initialStep?: number;
@@ -238,6 +239,7 @@ export const ProviderIcon: React.FC<{ name: string; iconUrl?: string; className?
 export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   isOpen,
   onClose,
+  onCaught,
   providerName = "Earnpaste",
   providerIcon = "https://yt3.ggpht.com/OV2tg0DmV-NvTvzSr6bxSXMXRG8TMBTOJOzgBfHTzV2x0KPSLDP5yufzsmKEmzfovbSDd3A1=s88-c-k-c0xffffffff-no-rj-mo",
   initialStep = 1,
@@ -253,12 +255,19 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const userLang = getBrowserLanguage();
   const t = translations[userLang] || translations.en;
 
-  // Check URL pathname for verification token (/gre3w-k43e-f2a8-19x7)
+  // Anti-bypass detection and verification check
   useEffect(() => {
     if (!isOpen) return;
 
     const pathToken = window.location.pathname.replace(/^\//, "");
     const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
+    const search = window.location.search;
+
+    // Detect manual ?step bypass attempt or /caught path
+    if (search.includes("step") || window.location.pathname === "/caught") {
+      onCaught();
+      return;
+    }
 
     if (tokenRegex.test(pathToken)) {
       if (!validateTokenSignature(pathToken)) {
@@ -282,6 +291,9 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
     setSecurityError(null);
     setIsVerifying(true);
 
+    // Instant URL rotation: clean token from address bar immediately
+    window.history.replaceState({}, "", "/");
+
     setTimeout(() => {
       setIsVerifying(false);
 
@@ -292,9 +304,6 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
         }
         return updated;
       });
-
-      const nextStepUrl = `/?step${stepToVerify}`;
-      window.history.replaceState({}, "", nextStepUrl);
 
       if (stepToVerify < 3) {
         setCurrentStep(stepToVerify + 1);
@@ -338,7 +347,6 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
   const isFullyUnlocked = completedSteps.length >= 3 || generatedKey !== null;
 
   return (
-    /* Clean floating container: NO backdrop-blur, NO dark background overlay, NO blurry aura */
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-transparent pointer-events-none animate-fadeIn">
       {!isFullyUnlocked ? (
         /* Stepper Checkpoint Floating Modal */
@@ -495,7 +503,7 @@ export const EarnpasteModal: React.FC<EarnpasteModalProps> = ({
           </div>
         </div>
       ) : (
-        /* Floating aw-panel overlay layout - clean crisp card */
+        /* Floating aw-panel overlay layout */
         <div className="aw-panel pointer-events-auto animate-modal-in relative flex w-[440px] max-w-full flex-col gap-5 overflow-hidden rounded-[26px] border border-white/[0.08] bg-[#131317] p-7 shadow-2xl text-white">
           <header className="aw-head relative flex items-center justify-between">
             <div className="aw-head-text flex flex-col gap-0.5">

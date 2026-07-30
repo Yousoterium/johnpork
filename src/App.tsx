@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { EarnpasteModal } from "./components/EarnpasteModal";
+import { CaughtModal } from "./components/CaughtModal";
 
 function App() {
   const [showEarnpaste, setShowEarnpaste] = useState<boolean>(false);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
+  const [isCaughtOpen, setIsCaughtOpen] = useState<boolean>(false);
   const [selectedProvider, setSelectedProvider] = useState<{
     name: string;
     icon: string;
@@ -12,7 +14,7 @@ function App() {
     icon: "https://yt3.ggpht.com/OV2tg0DmV-NvTvzSr6bxSXMXRG8TMBTOJOzgBfHTzV2x0KPSLDP5yufzsmKEmzfovbSDd3A1=s88-c-k-c0xffffffff-no-rj-mo",
   });
 
-  // Ensure tab title is always set to Soteria
+  // Check URL on initial load and handle anti-bypass detection
   useEffect(() => {
     document.title = "Soteria";
 
@@ -20,16 +22,30 @@ function App() {
     const tokenRegex = /^[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}-[a-zA-Z0-9]{4}$/;
     const search = window.location.search;
 
-    if (
-      tokenRegex.test(pathToken) ||
-      search.includes("step") ||
-      search.includes("token") ||
-      search.includes("verify")
-    ) {
+    // Detect manual ?step or /caught bypass attempt
+    if (search.includes("step") || window.location.pathname === "/caught") {
+      triggerCaughtState();
+      return;
+    }
+
+    if (tokenRegex.test(pathToken) || search.includes("token") || search.includes("verify")) {
       setShowEarnpaste(true);
       setIsModalOpen(true);
     }
   }, []);
+
+  const triggerCaughtState = () => {
+    setIsModalOpen(false);
+    setIsCaughtOpen(true);
+    window.history.replaceState({}, "", "/caught");
+  };
+
+  const handleRestart = () => {
+    setIsCaughtOpen(false);
+    setIsModalOpen(false);
+    setShowEarnpaste(true);
+    window.history.replaceState({}, "", "/");
+  };
 
   const handleOpenEarnpaste = () => {
     setSelectedProvider({
@@ -100,8 +116,16 @@ function App() {
       <EarnpasteModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        onCaught={triggerCaughtState}
         providerName={selectedProvider.name}
         providerIcon={selectedProvider.icon}
+      />
+
+      {/* Anti-Bypass Caught Overlay Modal */}
+      <CaughtModal
+        isOpen={isCaughtOpen}
+        onClose={() => setIsCaughtOpen(false)}
+        onRestart={handleRestart}
       />
 
       <style>{`

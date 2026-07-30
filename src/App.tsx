@@ -70,26 +70,11 @@ function App() {
           Soteria
         </h1>
 
-        {/* Get Key button - Custom key SVG icon */}
+        {/* Get Key button - Clean text without icon */}
         <button
           onClick={() => setShowEarnpaste((prev) => !prev)}
-          className="flex items-center gap-3 px-8 py-4 rounded-full bg-[#1c1c21] border border-zinc-700/60 hover:bg-[#26262d] hover:border-zinc-500/70 transition-all duration-200 shadow-lg group cursor-pointer"
+          className="flex items-center justify-center px-8 py-4 rounded-full bg-[#1c1c21] border border-zinc-700/60 hover:bg-[#26262d] hover:border-zinc-500/70 transition-all duration-200 shadow-lg group cursor-pointer"
         >
-          <svg
-            className="mr-0.5 text-white/80 group-hover:text-white transition-colors shrink-0"
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" />
-            <circle cx="16.5" cy="7.5" r="0.5" fill="currentColor" />
-          </svg>
           <span className="text-white text-xl font-bold tracking-wide">Get Key</span>
         </button>
 
